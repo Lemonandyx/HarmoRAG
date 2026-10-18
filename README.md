@@ -124,7 +124,6 @@ python benchmarks/benchmark_harmorag.py \
   --num-requests 512 \
   --warmup 8 \
   --arrival-rate 4 \
-  --seed 20260713 \
   --nprobe 128 \
   --topk 5 \
   --generator-model-path /path/to/Meta-Llama-3-8B-Instruct \
@@ -171,8 +170,6 @@ models and CUDA runtime.
 ## Artifact scope
 
 This release retains the interfaces required by the current HarmoRAG system.
-Unused FlashRAG pipelines, hosted-model clients, Web UI components, sparse
-retrievers, and example datasets have been removed to keep the artifact small.
 Third-party code and runtime dependencies remain under their original licenses;
 see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
