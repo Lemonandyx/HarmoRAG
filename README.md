@@ -23,8 +23,7 @@ HarmoRAG integrates three mechanisms:
   requests independently while coordinating their progress with generation.
 
 The repository contains the HarmoRAG interface, native progressive IVF scanner,
-benchmark entry points, verification tests, and plotting programs. Models,
-corpora, indexes, raw traces, and result tables are not distributed here.
+benchmark entry points, verification tests, and plotting programs.
 
 ## Repository layout
 
@@ -47,8 +46,7 @@ corpora, indexes, raw traces, and result tables are not distributed here.
 - vLLM 0.11.2
 
 The full paper evaluation uses GPU-hosted generation and an IVF-Flat retrieval
-index. CPU-only Faiss is sufficient for interface checks, but not for reproducing
-the complete serving experiments.
+index. CPU-only Faiss is sufficient for interface checks.
 
 ## Installation
 
@@ -83,16 +81,14 @@ HarmoRAG expects:
 - corpus records containing `contents`;
 - an E5-large-v2 query encoder and a generator model.
 
-Queries encoded with E5-large-v2 must use the `query: ` prefix. Copy the example
-configuration and set each local path field:
+Copy the example configuration and set each local path field:
 
 ```bash
 cp configs/paper_nq_llama3_8b.yaml configs/local_nq.yaml
 ```
 
 The paper uses a Wikipedia passage corpus encoded with E5-large-v2 and a
-shared IVF4096-Flat index. This repository does not redistribute third-party
-datasets or model weights.
+shared IVF4096-Flat index.
 
 ## Quick start
 
@@ -141,8 +137,6 @@ stream, resources, and generation policy when comparing systems.
 ## Reproducing plots
 
 Plotting programs are organized by figure under [`figures/`](figures/).
-Supply aggregated CSV, JSON, or XLSX inputs with the schema documented by each
-script:
 
 ```bash
 python figures/figure08_e2e_latency/plot.py --help
@@ -150,9 +144,7 @@ python figures/figure13_active_overlap/plot.py --help
 python figures/plot_retrieval_latency.py --help
 ```
 
-Generated PDF, SVG, PNG, and TIFF files should be written under `output/`,
-which is ignored by Git. See [`figures/README.md`](figures/README.md) for the
-output policy and expected directory layout.
+See [`figures/README.md`](figures/README.md) for the expected directory layout.
 
 ## Verification
 
