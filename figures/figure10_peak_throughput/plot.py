@@ -75,7 +75,6 @@ def main() -> None:
             "xtick.labelsize": 8.2,
             "ytick.labelsize": 8.0,
             "pdf.fonttype": 42,
-            "svg.fonttype": "none",
             "figure.facecolor": "white",
             "axes.facecolor": "white",
             "legend.frameon": False,
@@ -158,7 +157,6 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     output_base = output_dir / "Throughput-Across-Model-Sizes"
     fig.savefig(output_base.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(output_base.with_suffix(".svg"), bbox_inches="tight", pad_inches=0.04)
     fig.savefig(
         output_base.with_suffix(".png"),
         dpi=360,

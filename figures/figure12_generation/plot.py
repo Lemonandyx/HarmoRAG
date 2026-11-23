@@ -80,7 +80,6 @@ def main():
             "legend.frameon": False,
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
-            "svg.fonttype": "none",
         }
     )
 

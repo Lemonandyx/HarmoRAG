@@ -220,7 +220,6 @@ def configure_style() -> None:
             "axes.linewidth": 0.7,
             "lines.linewidth": 1.15,
             "lines.markersize": 3.2,
-            "svg.fonttype": "none",
             "pdf.fonttype": 42,
             "savefig.facecolor": "white",
             "figure.facecolor": "white",
@@ -336,10 +335,8 @@ def plot_figure(data: list[dict[str, object]], output_stem: Path) -> None:
     fig.subplots_adjust(left=0.075, right=0.995, bottom=0.085, top=0.90, wspace=0.12, hspace=0.13)
 
     output_stem.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_stem.with_suffix(".svg"), bbox_inches="tight")
     fig.savefig(output_stem.with_suffix(".pdf"), bbox_inches="tight")
     fig.savefig(output_stem.with_suffix(".png"), dpi=400, bbox_inches="tight")
-    fig.savefig(output_stem.with_suffix(".tiff"), dpi=600, bbox_inches="tight")
     plt.close(fig)
 
 

@@ -39,7 +39,7 @@ def main() -> None:
     grouped = load(args.input_csv)
     plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans", "sans-serif"], "font.size": 7.5,
                          "axes.titlesize": 8.4, "axes.labelsize": 8.0, "pdf.fonttype": 42,
-                         "svg.fonttype": "none", "legend.frameon": False})
+                         "legend.frameon": False})
     fig, axes = plt.subplots(2, 3, figsize=(9.0, 4.4))
     legend_handles = []
     for panel, axis in zip(PANELS, axes.flat):
@@ -76,7 +76,7 @@ def main() -> None:
                bbox_to_anchor=(0.5, 0.995), ncol=4, handlelength=2.2, columnspacing=1.2)
     fig.subplots_adjust(left=0.065, right=0.945, bottom=0.11, top=0.86, wspace=0.36, hspace=0.42)
     args.output_stem.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("pdf", "svg", "png"):
+    for suffix in ("pdf", "png"):
         fig.savefig(args.output_stem.with_suffix(f".{suffix}"), dpi=300, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
 

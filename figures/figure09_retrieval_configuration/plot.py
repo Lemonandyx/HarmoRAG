@@ -21,7 +21,6 @@ import numpy as np
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["Arial", "DejaVu Sans", "Liberation Sans"]
-plt.rcParams["svg.fonttype"] = "none"
 
 SOURCE_DIR = Path(__file__).resolve().parent
 DATA_DIR = SOURCE_DIR.parents[1] / "data" / "figure09_retrieval_configuration"
@@ -146,7 +145,6 @@ def main() -> None:
         "axes.titlesize": 9.5,
         "xtick.labelsize": 7.5,
         "ytick.labelsize": 7.5,
-        "svg.fonttype": "none",
         "pdf.fonttype": 42,
         "figure.facecolor": "white",
         "axes.facecolor": "white",
@@ -187,7 +185,6 @@ def main() -> None:
 
     base = out / "NQ-8B-Normalized-E2E-nprobe-topk"
     fig.savefig(base.with_suffix(".pdf"), bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(base.with_suffix(".svg"), bbox_inches="tight", pad_inches=0.04)
     fig.savefig(base.with_suffix(".png"), dpi=360, bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 

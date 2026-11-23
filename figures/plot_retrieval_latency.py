@@ -69,7 +69,6 @@ def render(rows: list[dict[str, object]], output_stem: Path) -> None:
             "legend.fontsize": 9,
             "legend.frameon": False,
             "pdf.fonttype": 42,
-            "svg.fonttype": "none",
         }
     )
     fig, axes = plt.subplots(1, 3, figsize=(8.35, 2.55), sharex=True)
@@ -103,7 +102,7 @@ def render(rows: list[dict[str, object]], output_stem: Path) -> None:
                handlelength=2.0, handletextpad=0.45, columnspacing=1.35)
     fig.subplots_adjust(left=0.085, right=0.995, bottom=0.22, top=0.79, wspace=0.20)
     output_stem.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("pdf", "svg", "png"):
+    for suffix in ("pdf", "png"):
         fig.savefig(output_stem.with_suffix(f".{suffix}"), dpi=300, bbox_inches="tight", pad_inches=0.025)
     plt.close(fig)
 

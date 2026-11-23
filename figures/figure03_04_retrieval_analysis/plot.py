@@ -315,7 +315,7 @@ def draw_retention(ax, fig, retention_matrix: np.ndarray) -> None:
     colorbar.ax.tick_params(labelsize=10.5)
 
 
-def save(fig, stem: Path, suffixes: tuple[str, ...] = ("png", "pdf", "svg")) -> list[str]:
+def save(fig, stem: Path, suffixes: tuple[str, ...] = ("png", "pdf")) -> list[str]:
     outputs = []
     for suffix in suffixes:
         path = stem.with_suffix("." + suffix)
@@ -349,7 +349,7 @@ def main() -> None:
         assert topk[name]["audit"]["reference_nprobe"] == 128
         assert topk[name]["topk_sufficiency"]["10"]["reference_topk"] == 10
 
-    plt.rcParams.update({"font.family": "DejaVu Sans", "axes.unicode_minus": False, "svg.fonttype": "none", "pdf.fonttype": 42})
+    plt.rcParams.update({"font.family": "DejaVu Sans", "axes.unicode_minus": False, "pdf.fonttype": 42})
     out.mkdir(parents=True, exist_ok=True)
 
     fig3, axes3 = plt.subplots(1, 2, figsize=(11.6, 4.25), dpi=180)

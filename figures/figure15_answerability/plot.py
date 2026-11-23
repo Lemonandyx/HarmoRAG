@@ -110,7 +110,6 @@ def main() -> None:
             "ytick.labelsize": 10.0,
             "legend.fontsize": 11.5,
             "legend.frameon": False,
-            "svg.fonttype": "none",
             "pdf.fonttype": 42,
         }
     )
@@ -275,7 +274,7 @@ def main() -> None:
     fig.subplots_adjust(left=0.065, right=0.935, bottom=0.20, top=0.78, wspace=0.31)
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    for suffix in ("pdf", "svg", "png"):
+    for suffix in ("pdf", "png"):
         fig.savefig(
             output.with_suffix(f".{suffix}"),
             dpi=300,

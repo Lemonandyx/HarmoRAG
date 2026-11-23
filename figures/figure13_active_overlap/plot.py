@@ -54,7 +54,6 @@ def main() -> None:
         {
             "font.family": "sans-serif",
             "font.sans-serif": ["Arial", "DejaVu Sans", "Liberation Sans"],
-            "svg.fonttype": "none",
             "pdf.fonttype": 42,
             "font.size": 8,
             "axes.linewidth": 0.8,
@@ -119,7 +118,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     stem = args.output_dir / "figure13_topk1_three_nprobe_four_systems_layout_v5"
     outputs = []
-    for suffix, options in (("svg", {}), ("pdf", {}), ("png", {"dpi": 600})):
+    for suffix, options in (("pdf", {}), ("png", {"dpi": 600})):
         path = stem.with_suffix(f".{suffix}")
         fig.savefig(path, bbox_inches="tight", **options)
         outputs.append(str(path))
