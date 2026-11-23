@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Controlled independent ablation for the three HarmoRAG mechanisms.
 
-Groups are cumulative and intentionally not freely combinable:
+Groups are cumulative rather than freely combinable:
 
 * native: stock nprobe=128, top-5 retrieval and one native generation.
 * m1: WRD-stable-or-128 retrieval, then one native generation.
@@ -112,9 +112,9 @@ def build_continuous_poisson_windows(
 def build_closed_loop_windows(num_requests: int) -> List[ContinuousArrivalWindow]:
     """Create one logical request per window for sequential closed-loop service.
 
-    Release timestamps are placeholders. Admission below is gated on completion
-    of the preceding query, and the report uses the measured retrieval-session
-    start as each request's arrival so queue time is exactly zero.
+    Release timestamps are initialized to zero. Admission below is gated on
+    completion of the preceding query, and the report uses the measured
+    retrieval-session start as each request's arrival so queue time is zero.
     """
 
     if num_requests < 1:
@@ -2184,7 +2184,7 @@ def run_progressive(args, config, measured, warmup, windows, *, mode: str):
                     # of thousands of times while no request completes.  Keeping
                     # one Python dictionary for every empty poll perturbs the
                     # latency being measured and can create very large JSON
-                    # artifacts.  Completion steps retain the exact audit trail;
+                    # traces. Completion steps retain the measured details;
                     # empty polls are represented by a lossless aggregate count.
                     if completed_ids:
                         self._generation_engine_step_trace.append(
@@ -3180,8 +3180,8 @@ def run_progressive(args, config, measured, warmup, windows, *, mode: str):
     ]
     if args.arrival_model == "closed_loop":
         # A new client request is issued only when the preceding request has
-        # completed and this retrieval session starts.  Replace placeholder
-        # releases with those observed closed-loop arrivals.
+        # completed and this retrieval session starts. Replace the initialized
+        # release values with the observed closed-loop arrivals.
         arrivals = [float(value) for value in session_starts]
         queue_wait_s = [0.0] * len(session_starts)
     predictions = output_column(output, ("pred",), default="")
@@ -5087,8 +5087,8 @@ def main() -> None:
     else:
         windows = build_legacy_windows(args.num_requests, args.arrival_rate, args.seed)
     config = common_config(args)
-    # ``common_config`` is shared with the original single-GPU artifact and
-    # intentionally hard-codes the 8B defaults.  Restore the deployment
+    # ``common_config`` is shared with the baseline single-GPU configuration
+    # and uses the 8B defaults. Restore the deployment
     # identity supplied by this benchmark before the AsyncLLMEngine is built;
     # otherwise a Qwen3-32B/TP4 or Llama3-70B/TP8 run silently attempts TP1.
     config["generator_gpu_num"] = int(args.generator_gpu_num)

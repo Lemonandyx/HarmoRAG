@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Shared helpers for the FlashRAG/HarmoRAG NQ latency benchmarks.
 
-This module intentionally contains only workload construction, configuration,
-dataset loading and evaluation helpers.  Timed retrieval/generation code lives
-in the benchmark drivers so setup and metric computation remain outside the
-measured interval.
+This module contains workload construction, configuration, dataset loading,
+and evaluation helpers. Timed retrieval and generation remain in the benchmark
+drivers so setup and metric computation stay outside the measured interval.
 """
 
 from __future__ import annotations
@@ -94,7 +93,7 @@ def _arg(args: Any, name: str, default: Any = None) -> Any:
 
 
 def common_config(args: Any):
-    """Create the exact Config shared by stock FlashRAG and HarmoRAG."""
+    """Create the configuration shared by the FlashRAG baseline and HarmoRAG."""
 
     from harmorag.config import Config
 

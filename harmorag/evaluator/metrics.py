@@ -529,15 +529,14 @@ class LLMJudge(BaseMetric):
         if "llm_judge_setting" in config["metric_setting"]:
             llm_setting = config["metric_setting"]["llm_judge_setting"]
         else:
-            assert False, "No available LLM settings!"
-        # TODO: integrate generator class
+            raise ValueError("metric_setting.llm_judge_setting is required")
         llm_name = llm_setting["model_name"]
         if "model_path" not in llm_setting:
             model_path = config["model2path"].get(llm_name, None)
         else:
             model_path = llm_setting["model_path"]
         if model_path is None:
-            assert False, "None model path "
+            raise ValueError(f"No model path configured for LLM judge {llm_name!r}")
 
         from transformers import pipeline
 

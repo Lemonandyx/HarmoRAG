@@ -22,10 +22,9 @@ HarmoRAG integrates three mechanisms:
 - **Cross-stage continuous batching (CSCB)** admits and retires retrieval
   requests independently while coordinating their progress with generation.
 
-The public artifact contains the current HarmoRAG interface, native progressive
-IVF scanner, benchmark entry points, verification tests, and plotting programs
-used by the paper. Large models, corpora, indexes, raw traces, and result tables
-are intentionally excluded.
+The repository contains the HarmoRAG interface, native progressive IVF scanner,
+benchmark entry points, verification tests, and plotting programs. Models,
+corpora, indexes, raw traces, and result tables are not distributed here.
 
 ## Repository layout
 
@@ -34,8 +33,8 @@ are intentionally excluded.
 | [`harmorag/`](harmorag/) | Compact Python API for configuration, retrieval, generation, and progressive execution |
 | [`native/`](native/) | Native Faiss IVF scanner and global scan-permit limiter |
 | [`benchmarks/`](benchmarks/) | Controlled HarmoRAG and component-ablation entry points |
-| [`configs/`](configs/) | Example paper configuration with placeholder paths |
-| [`figures/`](figures/) | Current plotting code for the paper figures |
+| [`configs/`](configs/) | Configuration templates with local path fields |
+| [`figures/`](figures/) | Plotting programs for the evaluation figures |
 | [`tests/`](tests/) | Pipeline, scanner, and asynchronous-generation tests |
 | [`paper/HarmoRAG.pdf`](paper/HarmoRAG.pdf) | Latest paper manuscript |
 
@@ -54,8 +53,8 @@ the complete serving experiments.
 ## Installation
 
 ```bash
-git clone https://github.com/Lemonandyx/anonymous-12345.git
-cd anonymous-12345
+git clone https://github.com/Lemonandyx/HarmoRAG.git
+cd HarmoRAG
 
 python -m venv .venv
 source .venv/bin/activate
@@ -85,7 +84,7 @@ HarmoRAG expects:
 - an E5-large-v2 query encoder and a generator model.
 
 Queries encoded with E5-large-v2 must use the `query: ` prefix. Copy the example
-configuration and replace each placeholder with a local path:
+configuration and set each local path field:
 
 ```bash
 cp configs/paper_nq_llama3_8b.yaml configs/local_nq.yaml
@@ -97,7 +96,8 @@ datasets or model weights.
 
 ## Quick start
 
-The public Python interface is deliberately small:
+The Python interface exposes the configuration, dataset, and progressive
+pipeline entry points:
 
 ```python
 from harmorag import Config, Dataset, ProgressiveAsyncPipeline
@@ -140,7 +140,7 @@ stream, resources, and generation policy when comparing systems.
 
 ## Reproducing plots
 
-Paper plotting programs are organized by figure under [`figures/`](figures/).
+Plotting programs are organized by figure under [`figures/`](figures/).
 Supply aggregated CSV, JSON, or XLSX inputs with the schema documented by each
 script:
 
@@ -152,7 +152,7 @@ python figures/plot_retrieval_latency.py --help
 
 Generated PDF, SVG, PNG, and TIFF files should be written under `output/`,
 which is ignored by Git. See [`figures/README.md`](figures/README.md) for the
-artifact policy and expected directory layout.
+output policy and expected directory layout.
 
 ## Verification
 
@@ -167,7 +167,7 @@ The native scanner tests require a compatible compiled extension and local
 Faiss installation. GPU integration tests additionally require the configured
 models and CUDA runtime.
 
-## Artifact scope
+## Repository scope
 
 This release retains the interfaces required by the current HarmoRAG system.
 Third-party code and runtime dependencies remain under their original licenses;

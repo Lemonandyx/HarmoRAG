@@ -10,8 +10,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE="${1:-${ROOT}/native/harmorag_native_scanner.cpp}"
 OUTPUT="${2:-${ROOT}/harmorag_native_scanner${EXT_SUFFIX}}"
 
-# Override when your Faiss build uses a different library name (for example
-# faiss instead of the AVX2 build used for the paper's EPYC 7742 host).
+# Override when the installed Faiss library uses a different name (for example,
+# faiss instead of faiss_avx2).
 FAISS_LIBRARY="${FAISS_LIBRARY:-faiss_avx2}"
 if [[ ! -e "${PREFIX}/lib/lib${FAISS_LIBRARY}.so" && ! -e "${PREFIX}/lib/lib${FAISS_LIBRARY}.dylib" ]]; then
   echo "missing ${PREFIX}/lib/lib${FAISS_LIBRARY}.{so,dylib}" >&2

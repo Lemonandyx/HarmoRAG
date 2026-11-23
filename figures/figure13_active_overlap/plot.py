@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replot the audited Top-k=1 figure with larger panel titles."""
+"""Render active retrieval overlap for the Top-k=1 experiment."""
 
 from __future__ import annotations
 
@@ -12,16 +12,16 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 
-SYSTEMS = ["Faiss", "HedraRAG", "VectoLiteRAG", "HarmoRAG"]
+SYSTEMS = ["Faiss", "HedraRAG", "VectorLiteRAG", "HarmoRAG"]
 NPROBES = [128, 256, 512]
 RATES = [1, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32]
 COLORS = {
     "Faiss": "#8C8C8C",
     "HedraRAG": "#3A9D5D",
-    "VectoLiteRAG": "#477DB3",
+    "VectorLiteRAG": "#477DB3",
     "HarmoRAG": "#F57C00",
 }
-MARKERS = {"Faiss": "s", "HedraRAG": "o", "VectoLiteRAG": "D", "HarmoRAG": "^"}
+MARKERS = {"Faiss": "s", "HedraRAG": "o", "VectorLiteRAG": "D", "HarmoRAG": "^"}
 
 
 def sha256(path: Path) -> str:
@@ -35,13 +35,18 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = list(csv.DictReader(args.input_csv.open(newline="", encoding="utf-8")))
+    # Older measurement tables used a shortened system label. Normalize it at
+    # the input boundary so figures and manifests use the canonical name.
+    for row in rows:
+        if row["system"] == "VectoLiteRAG":
+            row["system"] = "VectorLiteRAG"
     expected = {(n, s, q) for n in NPROBES for s in SYSTEMS for q in RATES}
     observed = {
         (int(row["nprobe"]), row["system"], int(row["offered_rate_req_s"]))
         for row in rows
     }
     if len(rows) != 144 or observed != expected:
-        raise RuntimeError("input is not the audited 144-point Top-k=1 grid")
+        raise RuntimeError("input does not match the expected 144-point Top-k=1 grid")
     if any(int(row["topk"]) != 1 or int(row["sample_count"]) != 512 for row in rows):
         raise RuntimeError("Top-k/sample-count contract failed")
 

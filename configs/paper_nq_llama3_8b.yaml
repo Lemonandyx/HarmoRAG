@@ -1,4 +1,4 @@
-# Copy this file and replace every /path/to/... value for your installation.
+# Copy this file and set every /path/to/... value for your installation.
 data_dir: /path/to/qa-datasets
 dataset_name: nq
 split: [dev, test]

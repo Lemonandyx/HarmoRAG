@@ -67,7 +67,7 @@ def _looks_chinese(text: str) -> bool:
 
 
 def set_default_instruction(model_name, is_query=True, is_zh=False):
-    """Return the model-specific retrieval prefix used by the paper."""
+    """Return the model-specific retrieval prefix."""
 
     lowered = str(model_name).lower()
     if "e5" in lowered:

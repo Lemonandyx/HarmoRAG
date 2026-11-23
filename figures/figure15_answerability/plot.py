@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the updated two-panel answerability-gate figure.
+"""Draw the two-panel answerability-gate figure.
 
-Both panels read audited strict single-request measurements: panel (a) varies
+Both panels read strict single-request measurements: panel (a) varies
 the gate components and panel (b) varies the confidence margin.
 """
 
@@ -120,7 +120,7 @@ def main() -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(10.8, 3.42), constrained_layout=False)
 
-    # (a) Audited strict single-request component ablation.
+    # (a) Strict single-request component ablation.
     left = axes[0]
     x = np.arange(len(ORDER))
     quality_acc = left.plot(

@@ -1,9 +1,4 @@
-"""Minimal pipeline base retained from the FlashRAG integration layer.
-
-Only the evaluator/cache contract required by HarmoRAG is kept.  The many
-unrelated upstream RAG pipeline implementations are intentionally excluded
-from this release.
-"""
+"""Pipeline base shared by the HarmoRAG execution paths."""
 
 from harmorag.evaluator import Evaluator
 from harmorag.prompt import PromptTemplate

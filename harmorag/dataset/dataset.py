@@ -43,8 +43,13 @@ class Item:
             else:
                 try:
                     return self.data[attr_name]
-                except AttributeError:
-                    raise AttributeError(f"Attribute `{attr_name}` not found")
+                except KeyError as error:
+                    raise AttributeError(f"Attribute `{attr_name}` not found") from error
+
+    def __getitem__(self, key: str) -> Any:
+        """Return an item field using the same lookup rules as attribute access."""
+
+        return getattr(self, key)
 
     def __setattr__(self, attr_name: str, value: Any) -> None:
         predefined_attrs = ["id", "question", "golden_answers", "metadata", "output", "choices", 'data']
@@ -86,10 +91,10 @@ class Dataset:
     ) -> None:
         if config is not None:
             self.config = config
-            dataset_name = config['dataset_name'] if 'dataset_name' in config else 'defalut_dataset'
+            dataset_name = config.get("dataset_name", "default_dataset")
         else:
             self.config = None
-            warnings.warn("dataset_name is not in config, set it as default.")
+            warnings.warn("dataset_name is not configured; using 'default_dataset'.")
             dataset_name = "default_dataset"
         self.dataset_name = dataset_name
         self.dataset_path = dataset_path
@@ -100,26 +105,36 @@ class Dataset:
         if data is None:
             self.data = self._load_data(self.dataset_name, self.dataset_path)
         else:
-            print("Load data from provided data")
-            if isinstance(data[0], dict):
+            if not data:
+                self.data = []
+            elif isinstance(data[0], dict):
                 self.data = [Item(item_dict) for item_dict in data]
             else:
-                assert isinstance(data[0], Item)
-                self.data = data
+                if not all(isinstance(item, Item) for item in data):
+                    raise TypeError("data must contain dictionaries or Item instances")
+                self.data = list(data)
 
-    def _load_data(self, dataset_name: str, dataset_path: str) -> List[Item]:
-        """Load data from the provided dataset_path or directly download the file(TODO)."""
+    def _load_data(self, dataset_name: str, dataset_path: Optional[str]) -> List[Item]:
+        """Load dataset records from a local JSON or JSONL file."""
+
+        del dataset_name
+        if not dataset_path:
+            raise ValueError("dataset_path must point to a JSON or JSONL file")
         if not os.path.exists(dataset_path):
-            # TODO: auto download: self._download(self.dataset_name, dataset_path)
             raise FileNotFoundError(f"Dataset file {dataset_path} not found.")
 
-        data = []
-        if dataset_path.endswith(".jsonl") or dataset_path.endswith(".json"):
+        if dataset_path.endswith(".jsonl"):
+            data = []
             with open(dataset_path, "r", encoding="utf-8") as f:
                 for line in f:
-                    item_dict = json.loads(line)
-                    item = Item(item_dict)
-                    data.append(item)
+                    if line.strip():
+                        data.append(Item(json.loads(line)))
+        elif dataset_path.endswith(".json"):
+            with open(dataset_path, "r", encoding="utf-8") as f:
+                records = json.load(f)
+            if not isinstance(records, list):
+                raise ValueError("JSON datasets must contain a list of records")
+            data = [Item(record) for record in records]
         else:
             raise ValueError("HarmoRAG datasets must be JSON or JSONL files")
 
@@ -135,7 +150,8 @@ class Dataset:
 
     def update_output(self, key: str, value_list: List[Any]) -> None:
         """Update the overall output field for each sample in the dataset."""
-        assert len(self.data) == len(value_list)
+        if len(self.data) != len(value_list):
+            raise ValueError("value_list length must match the dataset length")
         for item, value in zip(self.data, value_list):
             item.update_output(key, value)
 
@@ -165,9 +181,7 @@ class Dataset:
         return [item.__getattr__(attr_name) for item in self.data]
 
     def get_attr_data(self, attr_name: str) -> List[Any]:
-        """For the attributes constructed later (not implemented using property),
-        obtain a list of this attribute in the entire dataset.
-        """
+        """Return one field from every item in the dataset."""
         return [item[attr_name] for item in self.data]
 
     def __getitem__(self, index: int) -> Item:

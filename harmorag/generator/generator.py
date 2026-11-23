@@ -16,7 +16,7 @@ from harmorag.generator.utils import resolve_max_tokens
 
 
 class BaseGenerator:
-    """`BaseGenerator` is a base object of Generator model."""
+    """Base interface for generator implementations."""
 
     def __init__(self, config):
         self._config = config
@@ -45,18 +45,18 @@ class BaseGenerator:
         self.generation_params = self._config["generation_params"]
 
     def update_additional_setting(self):
-        pass
+        """Load implementation-specific settings."""
 
     def generate(self, input_list: list) -> List[str]:
-        """Get responses from the generater.
+        """Generate one response for each input.
 
         Args:
-            input_list: it contains input texts, each item represents a sample.
+            input_list: Input texts, one per sample.
 
         Returns:
-            list: contains generator's response of each input sample.
+            Responses in input order.
         """
-        pass
+        raise NotImplementedError
 
 
 class VLLMGenerator(BaseGenerator):
@@ -173,7 +173,7 @@ class VLLMGenerator(BaseGenerator):
         # Upstream AsyncLLMEngine accepts arbitrary strings.  The deployed
         # vLLM free-block policy additionally orders cache entries by
         # ``int(request.request_id)``; use an engine-local numeric ID so the
-        # public API and that audited server extension are both satisfied.
+        # public API and the optional server extension are both satisfied.
         del kind
         return str(next(self._request_serial))
 

@@ -1,9 +1,9 @@
 # Plotting code
 
-This directory contains the current plotting programs used by the HarmoRAG
-paper. Experimental measurements are intentionally excluded from the public
-repository. Supply your own aggregated CSV, JSON, or XLSX inputs and run the
-corresponding script from the repository root.
+This directory contains the plotting programs for the HarmoRAG evaluation
+figures. Input measurements are not bundled with the repository. Supply
+aggregated CSV, JSON, or XLSX inputs and run the corresponding script from the
+repository root.
 
 ```bash
 python figures/figure08_e2e_latency/plot.py --help

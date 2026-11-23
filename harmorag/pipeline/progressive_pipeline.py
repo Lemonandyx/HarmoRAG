@@ -1716,7 +1716,7 @@ class ProgressiveAsyncPipeline(BasicPipeline):
                 output = output[0]
             raw_output = str(output).strip()
             # The vLLM stop strings make this a single line in production.
-            # Keep a defensive first-line parse for alternate/mock generators
+            # Keep a defensive first-line parse for alternate generator adapters
             # so extra formatting can never leak into the answer decision.
             output = raw_output.splitlines()[0].strip() if raw_output else ""
             state = states[query_index]

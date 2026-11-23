@@ -1,4 +1,4 @@
-"""Runtime factories for the trimmed HarmoRAG distribution."""
+"""Runtime factories for HarmoRAG components."""
 
 from __future__ import annotations
 
@@ -26,11 +26,11 @@ def get_generator(config, **params):
 
 
 def get_reranker(config):
-    """Reject unsupported upstream rerankers with an actionable error."""
+    """Report that reranking is unavailable in this package."""
 
     raise NotImplementedError(
-        "The trimmed HarmoRAG release does not bundle FlashRAG rerankers. "
-        "Set use_reranker: false (the configuration used in the paper)."
+        "HarmoRAG does not include a reranker implementation. "
+        "Set use_reranker: false or provide a project-specific reranker."
     )
 
 

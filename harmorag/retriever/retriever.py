@@ -155,7 +155,7 @@ class BaseRetriever:
         self.silent = self._config["silent_retrieval"] if "silent_retrieval" in self._config else False
 
     def update_additional_setting(self):
-        pass
+        """Load implementation-specific settings."""
 
     def _save_cache(self):
         self.cache = convert_numpy(self.cache)
@@ -179,10 +179,10 @@ class BaseRetriever:
 
         """
 
-        pass
+        raise NotImplementedError
 
     def _batch_search(self, query, num, return_score):
-        pass
+        raise NotImplementedError
 
     def search(self, *args, **kwargs):
         return self._search(*args, **kwargs)

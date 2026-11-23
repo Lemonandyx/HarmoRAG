@@ -1,4 +1,4 @@
-# Minimal defaults for the HarmoRAG paper implementation.
+# Minimal defaults for the HarmoRAG runtime.
 
 model2path:
   e5: intfloat/e5-large-v2
@@ -58,7 +58,7 @@ generation_params:
   temperature: 0
 is_reasoning: false
 
-# Paper WRD parameters: D=100, alpha=1, m=6, beta=0.4, mu=0.75,
+# Default WRD parameters: D=100, alpha=1, m=6, beta=0.4, mu=0.75,
 # epsilon=0.001, patience=16; maximum nprobe=128.
 progressive_bootstrap_nprobe: 28
 progressive_fast_max_nprobe: 128

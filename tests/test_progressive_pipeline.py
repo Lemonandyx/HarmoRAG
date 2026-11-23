@@ -2804,7 +2804,7 @@ class ContinuousPipelineContractTest(unittest.TestCase):
                 lock,
             )
 
-    def test_event_final_sentinel_repair_is_one_shot_and_audited(self):
+    def test_event_final_sentinel_repair_is_one_shot_and_recorded(self):
         pipeline, generator, state = self._length_repair_pipeline_and_state()
         pipeline.no_answer_sentinel = "[INSUFFICIENT_EVIDENCE]"
         cancelled = set()

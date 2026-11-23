@@ -1,9 +1,8 @@
 """HarmoRAG public Python API.
 
 HarmoRAG extends IVF retrieval with rank-aware early termination and overlaps
-incremental evidence publication with vLLM generation.  The package keeps the
-public surface deliberately small; research-only baselines from the upstream
-FlashRAG tree are not re-exported here.
+incremental evidence publication with vLLM generation. The package exports the
+configuration, dataset, retrieval, and progressive-pipeline interfaces.
 """
 
 from harmorag.config import Config
