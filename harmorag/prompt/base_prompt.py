@@ -3,7 +3,6 @@ import tiktoken
 import warnings
 
 class PromptTemplate:
-    placeholders = ["reference", "question"]
     base_system_prompt = (
         "Answer the question based on the given document."
         "Only give me the answer and do not output any other words."
@@ -36,7 +35,6 @@ class PromptTemplate:
         self.reference_template = reference_template
         self.tokenizer = None
 
-        # self._check_placeholder()
     def _get_tokenizer(self):
         if self.tokenizer is None:
             if self.is_openai:
@@ -49,19 +47,6 @@ class PromptTemplate:
             else:
                 self.tokenizer = AutoTokenizer.from_pretrained(self.generator_path, trust_remote_code=True)
         return self.tokenizer
-
-
-    def _check_placeholder(self):
-        # check placeholder in prompt
-        for holder in self.placeholders:
-            flag = False
-            for prompt in [self.system_prompt, self.user_prompt]:
-                if f"{holder}" in prompt:
-                    print(f"Find `{holder}` in template")
-                    flag = True
-                    break
-            if not flag and holder != "reference":
-                assert False
 
     def truncate_prompt(self, prompt):
         if self.is_openai:

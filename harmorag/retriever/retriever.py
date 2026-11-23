@@ -211,11 +211,6 @@ class BaseTextRetriever(BaseRetriever):
     def _batch_search_with_rerank(self, *args, **kwargs):
         return self._batch_search(*args, **kwargs)
 
-    @rerank_manager
-    def _search_with_rerank(self, *args, **kwargs):
-        return self._search(*args, **kwargs)
-
-
 class DenseRetriever(BaseTextRetriever):
     r"""Dense retriever based on pre-built faiss index."""
 

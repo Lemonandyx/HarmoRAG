@@ -539,11 +539,6 @@ class _QueryPipelineState:
     verification_barrier_epoch: Optional[int] = None
     fallback_pending: bool = False
     fallback_snapshot: Optional[ProgressiveQuerySnapshot] = None
-    native_fallback_done: bool = False
-    native_fallback_document_ids: Tuple[int, ...] = field(default_factory=tuple)
-    native_fallback_prompt_hash: Optional[str] = None
-    native_fallback_trace: List[dict] = field(default_factory=list)
-    native_fallback_cache_trace: List[dict] = field(default_factory=list)
     answer_source: Optional[str] = None
     answer_verification_trace: List[dict] = field(default_factory=list)
     answer: Optional[str] = None
@@ -588,18 +583,15 @@ class _QueryPipelineState:
     terminal_reason: Optional[str] = None
     terminal_budget: Optional[int] = None
     terminal_top5_ids: Tuple[int, ...] = field(default_factory=tuple)
-    terminal_top5_scores: Tuple[float, ...] = field(default_factory=tuple)
     final_generation_pending: bool = False
     final_generation_done: bool = False
     final_length_repair_attempted: bool = False
     final_length_repair_pending: bool = False
     final_length_repair_original_output: Optional[str] = None
-    final_length_repair_original_cache_stat: Optional[dict] = None
     final_length_repair_prompt_hash: Optional[str] = None
     final_sentinel_repair_attempted: bool = False
     final_sentinel_repair_pending: bool = False
     final_sentinel_repair_original_output: Optional[str] = None
-    final_sentinel_repair_original_cache_stat: Optional[dict] = None
     final_sentinel_repair_prompt_hash: Optional[str] = None
     final_trigger_reason: Optional[str] = None
     final_prompt_document_ids: Tuple[int, ...] = field(default_factory=tuple)
@@ -624,7 +616,6 @@ class _QueryPipelineState:
     conversation_document_ids: List[int] = field(default_factory=list)
     conversation_assistant_outputs: List[str] = field(default_factory=list)
     conversation_last_prompt_token_ids: Optional[List[int]] = None
-    conversation_last_prompt_text: Optional[str] = None
     conversation_prefix_checks: List[bool] = field(default_factory=list)
     conversation_lcp_tokens: List[int] = field(default_factory=list)
     conversation_pending_assistant: bool = False
@@ -2924,7 +2915,6 @@ class _ContinuousProgressiveAsyncPipeline(_StagedProgressiveAsyncPipeline):
         if commit:
             state.conversation_messages.append(user_message)
             state.conversation_last_prompt_token_ids = list(prompt_ids)
-            state.conversation_last_prompt_text = rendered
             state.conversation_prefix_checks.append(prefix_ok)
             state.conversation_lcp_tokens.append(lcp_tokens)
             state.conversation_pending_assistant = True
@@ -3236,23 +3226,6 @@ class _ContinuousProgressiveAsyncPipeline(_StagedProgressiveAsyncPipeline):
         state.provisional_support_document_ids = ()
         state.provisional_waiting_for_stability = False
 
-    def _supporting_document_ids(
-        self,
-        answer: str,
-        document_ids: Sequence[int],
-    ) -> Tuple[int, ...]:
-        ordered = [int(value) for value in document_ids if int(value) >= 0]
-        documents = self.retriever.materialize_documents(ordered) if ordered else []
-        return tuple(
-            document_id
-            for document_id, document in zip(ordered, documents)
-            if answer_is_grounded(
-                answer,
-                [_document_contents(document)],
-                self.max_answer_tokens,
-            )
-        )
-
     def _accumulated_supporting_document_ids(
         self, state: _QueryPipelineState, answer: str
     ) -> Tuple[int, ...]:
@@ -3471,7 +3444,6 @@ class _ContinuousProgressiveAsyncPipeline(_StagedProgressiveAsyncPipeline):
             state.terminal_reason = reason
             state.terminal_budget = budget
             state.terminal_top5_ids = terminal_ids
-            state.terminal_top5_scores = terminal_scores
             state.final_top5_ids = terminal_ids
             # Either retrieval terminal freezes the ranking used by the
             # remaining M2 steps. The name is retained for output compatibility.
@@ -6610,7 +6582,6 @@ class _ContinuousProgressiveAsyncPipeline(_StagedProgressiveAsyncPipeline):
             state.final_sentinel_repair_pending = True
             state.final_length_repair_pending = False
             state.final_sentinel_repair_original_output = str(output or "")
-            state.final_sentinel_repair_original_cache_stat = cache_stat
             if cache_stat is not None:
                 state.final_prefix_cache_trace.append(cache_stat)
             trace = {

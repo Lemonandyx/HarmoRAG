@@ -318,7 +318,6 @@ class ProgressiveBatchSession:
     coarse_scores: np.ndarray
     coarse_ids: np.ndarray
     states: List[_ProgressiveQueryState]
-    stage_index: int = 0
 
     @property
     def has_runnable(self) -> bool:
@@ -1783,7 +1782,6 @@ class ProgressiveIVFRetriever(DenseRetriever):
                     final_top5_ready=state.final_top5_ready,
                 )
 
-        session.stage_index += 1
         snapshots = [
             snapshots_by_local[index] for index in sorted(snapshots_by_local)
         ]

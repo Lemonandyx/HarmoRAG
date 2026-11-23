@@ -77,8 +77,9 @@ class F1_Score(BaseMetric):
             precision = 1.0 * num_same / len(prediction_tokens)
             recall = 1.0 * num_same / len(ground_truth_tokens)
             f1 = (2 * precision * recall) / (precision + recall)
-            for k in ["f1", "precision", "recall"]:
-                final_metric[k] = max(eval(k), final_metric[k])
+            scores = {"f1": f1, "precision": precision, "recall": recall}
+            for name, value in scores.items():
+                final_metric[name] = max(value, final_metric[name])
         return final_metric
 
     def calculate_metric(self, data):

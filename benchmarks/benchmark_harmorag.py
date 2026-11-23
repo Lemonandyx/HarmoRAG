@@ -37,7 +37,6 @@ import re
 import statistics
 import string
 import sys
-import threading
 import time
 from typing import Iterable, List, Sequence, Tuple
 
@@ -58,7 +57,6 @@ from benchmark_native_progressive_nq import (  # noqa: E402
     build_windows as build_legacy_windows,
     common_config,
     evaluate,
-    latency_summary as legacy_latency_summary,
     load_data,
     output_column,
     per_sample_em,
@@ -1272,6 +1270,7 @@ def run_native(args, config, measured, warmup, windows):
 
     predictions = [None] * len(measured)
     completion_s = [None] * len(measured)
+    session_starts = [None] * len(measured)
     ranked_documents: List[List[dict]] = [[] for _ in measured]
     retrieval_intervals = []
     generation_intervals = []
@@ -1285,6 +1284,7 @@ def run_native(args, config, measured, warmup, windows):
         if time.perf_counter() < target:
             time.sleep(target - time.perf_counter())
         service_start = time.perf_counter()
+        service_start_s = service_start - started
         # Model an online FlashRAG server: once the worker becomes available,
         # coalesce every request that has already arrived, bounded by the
         # configured generator batch capacity.  Fixed 100 ms admission windows
@@ -1308,6 +1308,9 @@ def run_native(args, config, measured, warmup, windows):
             [max(0.0, elapsed - value) for value in admitted_arrivals]
         )
         questions = measured.question[window.start : merged_stop]
+        session_starts[window.start : merged_stop] = [service_start_s] * (
+            merged_stop - window.start
+        )
         dynamic_batch_sizes.append(merged_stop - window.start)
         t0 = time.perf_counter()
         documents = retriever.batch_search(questions)
@@ -1326,6 +1329,15 @@ def run_native(args, config, measured, warmup, windows):
         completion_s[window.start : merged_stop] = [done] * (merged_stop - window.start)
         ranked_documents[window.start : merged_stop] = documents
         position = stop_position
+
+    if any(value is None for value in session_starts):
+        raise RuntimeError("missing native service-start timestamp")
+    service_latency_s = [
+        max(0.0, float(done) - float(start))
+        for done, start in zip(completion_s, session_starts)
+    ]
+    if args.arrival_model == "closed_loop":
+        queue_wait = [0.0] * len(session_starts)
 
     measured.update_output("pred", predictions)
     extra = [
@@ -1572,7 +1584,6 @@ def run_m3(args, config, measured, warmup, windows):
 def run_m1(args, config, measured, warmup, windows):
     import faiss
     import torch
-    from harmorag.pipeline.progressive_pipeline import ProgressiveAsyncPipeline
     from harmorag.prompt import PromptTemplate
     from harmorag.retriever.progressive_retriever import ProgressiveIVFRetriever
     from harmorag.utils import get_generator
@@ -1873,7 +1884,6 @@ def run_progressive(args, config, measured, warmup, windows, *, mode: str):
             original_add_requests = getattr(self.generator, "add_requests", None)
             original_step_requests = getattr(self.generator, "step_requests", None)
             self._generation_call_tracer_installed = True
-            self._original_generator_generate = original_generate
 
             def traced_generate(prompts, **params):
                 context = dict(self._generation_call_context or {})
@@ -1953,9 +1963,6 @@ def run_progressive(args, config, measured, warmup, windows, *, mode: str):
 
             self.generator.generate = traced_generate
             if callable(original_add_requests) and callable(original_step_requests):
-                self._original_generator_add_requests = original_add_requests
-                self._original_generator_step_requests = original_step_requests
-
                 def record_service_intervals(completed):
                     for row in completed:
                         interval = row.get("service_interval_ns")
